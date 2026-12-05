@@ -121,11 +121,13 @@ def train_model(
         # compute average train
         # loss across batches
         average_loss_train: float = loss_train / len(train_loader)
-        run.log({
+        run.log(
+            {
                 "train/loss": average_loss_train,
                 "train/grad_norm_mean": grad_norm_sum.item() / len(train_loader),
                 "train/grad_norm_max": grad_norm_max.item(),
-            }, step=e+1, commit=(not compute_valid_loss)
+            },
+            step=e+1
         )
 
         # compute validation loss
@@ -165,7 +167,7 @@ def train_model(
             # log average loss
             # on valid subset
             average_loss_valid: float = loss_valid / n_seen
-            run.log({"valid/loss": average_loss_valid}, step=e+1, commit=True)
+            run.log({"valid/loss": average_loss_valid}, step=e+1)
 
             if on_epoch_end is not None:
                 on_epoch_end(e, model)
