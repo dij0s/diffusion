@@ -150,7 +150,7 @@ def train_model(
                     sigmas_valid: Tensor = sample_sigma(n=batch_size, generator=g).to(device)
                     sigmas_valid = sigmas_valid[:, None, None, None]
                     # sample gaussian noise
-                    epsilons_valid: Tensor = T.randn_like(y_valid, generator=g) * sigmas_valid
+                    epsilons_valid: Tensor = T.randn_like(y_valid, generator=g).to(device) * sigmas_valid
                     # degrade image
                     x_valid: Tensor = T.add(y_valid, epsilons_valid)
 
