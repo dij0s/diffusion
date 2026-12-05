@@ -6,7 +6,7 @@ from torch import Tensor, nn
 from torch.utils.data import DataLoader
 from torchmetrics.image.fid import FrechetInceptionDistance
 
-from diffusion.pipeline.sampling import sample_model
+from diffusion.pipeline.sampling import euler_sample, sample_model
 
 
 def to_uint8_rgb(x: Tensor) -> Tensor:
