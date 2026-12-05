@@ -29,7 +29,7 @@ def compute_fid(
     loader: DataLoader,  # pyright: ignore[reportMissingTypeArgument]
     image_channels: int,
     image_size: int,
-    n_samples: int = 2000,
+    n_samples: int = 2048,
     batch_size: int = 64,
     step_fn: Callable[[Tensor, Callable[[Tensor, Tensor | int], Tensor], tuple[Tensor, Tensor]], Tensor] = euler_sample,
     device: Literal["gpu", "cpu"] = "cpu",
@@ -42,7 +42,7 @@ def compute_fid(
         loader (DataLoader): The DataLoader yielding real images to compare against.
         image_channels (int): The number of channels of the generated images.
         image_size (int): The height and width of the generated images.
-        n_samples (int): The number of real and generated images used to estimate the statistics. Defaults to 64.
+        n_samples (int): The number of real and generated images used to estimate the statistics. Defaults to 2048.
         batch_size (int): The number of images generated at once. Defaults to 64.
         step_fn (Callable[[Tensor, Callable[[Tensor, Tensor | int], Tensor], tuple[Tensor, Tensor]], Tensor]): The denoising step function. Defaults to Euler's method.
         device (Literal["gpu", "cpu"]): The device on which to perform Tensor operations. Defaults to "cpu".

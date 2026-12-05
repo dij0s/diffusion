@@ -65,9 +65,23 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         device=device  # pyright: ignore[reportArgumentType]
     )
 
-    fid_n_samples: int = 2000
+    # compute fid on both
+    # training and valid
+    # distribution such
+    # that score is compared
+    # against floor
+    fid_n_samples: int = 10000
     print(f"% computing fid on {fid_n_samples} samples")
-    fid_score = compute_fid(
+    fid_score_train = compute_fid(
+        model=model,
+        sigma_data=info.sigma_data,
+        loader=dataloaders.train,
+        image_channels=info.image_channels,
+        image_size=info.image_size,
+        n_samples=fid_n_samples,
+        device=device,  # pyright: ignore[reportArgumentType]
+    )
+    fid_score_valid = compute_fid(
         model=model,
         sigma_data=info.sigma_data,
         loader=dataloaders.valid,
@@ -76,7 +90,8 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         n_samples=fid_n_samples,
         device=device,  # pyright: ignore[reportArgumentType]
     )
-    run.log({"fid": fid_score})
+    run.log({"fid/train": fid_score_train})
+    run.log({"fid/valid": fid_score_valid})
 
     n_samples: int = 8
     print(f"% generating {n_samples} samples")
