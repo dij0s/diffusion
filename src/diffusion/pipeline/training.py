@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any, Literal
 
 import numpy as np
@@ -45,6 +46,7 @@ def train_model(
     run: wandb.Run,
     optimizer_kwargs: dict[str, Any] = {},  # pyright: ignore[reportExplicitAny]
     valid_loss_every: int = 100,
+    on_epoch_end: Callable[[int, nn.Module], None] | None = None,
     device: Literal["gpu", "cpu"] = "cpu",
 ) -> nn.Module:
     """Train a model.
@@ -59,6 +61,7 @@ def train_model(
         run (wandb.Run): The wandb-associated experiment run.
         optimizer_kwargs (dict[str, Any]): The optimizer parameters.
         valid_loss_every (int): The interval at which the validation loss should be computed, and logged. Defaults to 100.
+        on_epoch_end (Callable[[int, nn.Module], None] | None): A hook called at the end of every epoch, after the losses are logged, with the epoch index and the model. Defaults to None.
         device (Literal["gpu", "cpu"]): The device on which to perform Tensor operations. Defaults to "cpu".
 
     Returns:
@@ -164,6 +167,11 @@ def train_model(
             average_loss_valid: float = loss_valid / n_seen
             run.log({"valid/loss": average_loss_valid}, step=e+1, commit=True)
 
+            if on_epoch_end is not None:
+                on_epoch_end(e, model)
+
+            # ensure model is
+            # in training mode
             _ = model.train()
 
     return model

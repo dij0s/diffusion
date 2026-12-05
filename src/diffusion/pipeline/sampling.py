@@ -103,6 +103,7 @@ def sample_model(
     image_size: int,
     step_fn: Callable[[Tensor, Callable[[Tensor, Tensor | int], Tensor], tuple[Tensor, Tensor]], Tensor] = euler_sample,
     denoising_steps: int = 50,
+    x_init: Tensor | None = None,
     device: Literal["gpu", "cpu"] = "cpu",
 ) -> Tensor:
     """Sample a model.
@@ -115,6 +116,7 @@ def sample_model(
         image_size (int): The image size of the image to generate.
         step_fn (Callable[[Tensor, Callable[[Tensor, Tensor | int], Tensor], tuple[Tensor, Tensor]], Tensor]): The denoising step function. Defaults to Euler's method.
         denoising_steps (int): The number of denoising steps. Defaults to 50.
+        x_init (Tensor | None): The initial noised samples. If None (default), sampled from gaussian whose mean is maximal noise level.
         device (Literal["gpu", "cpu"]): The device on which to perform Tensor operations. Defaults to "cpu".
 
     Returns:
@@ -140,8 +142,10 @@ def sample_model(
     # initialize with pure
     # normal noise, and generate
     # using sampled schedule
-    x: Tensor = T.randn(n_samples, image_channels, image_size, image_size).to(device)
-    x = x * sigmas[0]
+    if x_init is None:
+        x = T.randn(n_samples, image_channels, image_size, image_size).to(device) * sigmas[0]
+    else:
+        x = x_init.to(device)
 
     for i, sigma in enumerate(sigmas):
         sigma_next = sigmas[i + 1] if i < len(sigmas) - 1 else 0

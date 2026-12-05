@@ -3,14 +3,13 @@ from pathlib import Path
 
 import torch as T
 import yaml
-from PIL import Image
-from torchvision.utils import make_grid
 
 import wandb
 from diffusion.helpers.data import load_dataset_and_make_dataloaders
 from diffusion.helpers.fid import compute_fid
+from diffusion.helpers.preview import make_preview_hook
 from diffusion.models import build_model
-from diffusion.pipeline.sampling import sample_model
+from diffusion.pipeline.sampling import build_sigma_schedule
 from diffusion.pipeline.training import train_model
 
 
@@ -51,6 +50,22 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
     n_params: int = sum(p.numel() for p in model.parameters())
     run.summary["model/n_params"] = n_params
 
+    # create preview
+    # sampling hook
+    n_samples: int = 8
+    x_preview: T.Tensor = T.randn(
+        n_samples, info.image_channels, info.image_size, info.image_size,
+        generator=T.Generator().manual_seed(0),
+    ) * build_sigma_schedule(2)[0].item()
+    on_epoch_end_hook = make_preview_hook(
+        run=run,
+        sigma_data=info.sigma_data,
+        x_init=x_preview,
+        nb_epochs=config["nb_epochs"],  # pyright: ignore[reportArgumentType]
+        every=max(config["nb_epochs"] // 10, 1),  # pyright: ignore[reportUnknownArgumentType, reportOperatorIssue]
+        device=device,  # pyright: ignore[reportArgumentType]
+    )
+
     print(f"% training on device '{device}'")
     model = train_model(
         model=model,
@@ -62,6 +77,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         run=run,
         optimizer_kwargs={"lr": float(config["eta"])},  # pyright: ignore[reportArgumentType]
         valid_loss_every=max(config["nb_epochs"] // 10, 1),  # pyright: ignore[reportOperatorIssue, reportUnknownArgumentType]
+        on_epoch_end=on_epoch_end_hook,
         device=device  # pyright: ignore[reportArgumentType]
     )
 
@@ -93,20 +109,6 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
     run.log({"fid/train": fid_score_train})
     run.log({"fid/valid": fid_score_valid})
 
-    n_samples: int = 8
-    print(f"% generating {n_samples} samples")
-    samples: T.Tensor = sample_model(
-        model=model,
-        sigma_data=info.sigma_data,
-        n_samples=n_samples,
-        image_channels=info.image_channels,
-        image_size=info.image_size,
-        device=device  # pyright: ignore[reportArgumentType]
-    )
-    samples = samples.clamp(-1, 1).add(1).div(2).mul(255).byte()
-    samples = make_grid(samples)
-    memory: Image.Image = Image.fromarray(samples.permute(1, 2, 0).cpu().numpy())
-    run.log({"generated_samples": wandb.Image(memory)})
 
     print("% serializing model")
     checkpoint_filepath: str = f"checkpoints/{run.id}.pt"
