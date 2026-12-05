@@ -14,7 +14,7 @@ run() {
         -x "*/__pycache__/*"
     colab upload -s "$SESSION" "$ZIP" /content/proj.zip
     rm -f "$ZIP"
-    colab exec -s "$SESSION" -f scripts/remote_run.py
+    colab exec -s "$SESSION" -f scripts/remote_run.py --timeout 0
 }
 
 case "${1:-}" in

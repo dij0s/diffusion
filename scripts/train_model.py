@@ -35,7 +35,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
     model = build_model(model_config.pop("name"), image_channels=info.image_channels, **model_config)
 
     # log optimizer
-    optimizer: T.optim.Optimizer = T.optim.Adam  # pyright: ignore[reportAssignmentType]
+    optimizer: T.optim.Optimizer = T.optim.AdamW  # pyright: ignore[reportAssignmentType]
     run.config.update({"optimizer": optimizer.__name__}, allow_val_change=False)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
 
     # log model architecture

@@ -34,6 +34,7 @@ for name in [m for m in sys.modules if m == "diffusion" or m.startswith("diffusi
 
 sys.path.insert(0, str(ROOT / "src"))
 os.chdir(ROOT)  # so root_dir="data" resolves to /content/proj/data
+os.mkdir("checkpoints")
 
 # emulate: scripts/train_model.py config.yaml --log
 sys.argv = ["scripts/train_model.py", "config.yaml", "--log"]
