@@ -58,8 +58,21 @@
       "console": []
     },
     {
+      "id": "cIAM",
+      "code_hash": "8144fe6359556da5628a7230e514649e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
       "id": "lEQa",
-      "code_hash": "273207858edcd92dba64adc0e60bf231",
+      "code_hash": "8ed3c4f1fe55843fbcf27b8893bc642f",
       "outputs": [
         {
           "type": "data",
@@ -129,7 +142,7 @@
         {
           "type": "data",
           "data": {
-            "text/html": "<marimo-ui-element object-id='RGSE-0' random-id='9ed015cd-f16f-cc1a-5edf-82fbb90e4d84'><marimo-file-browser data-initial-value='[]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eSelect model checkpoint.&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-initial-path='&quot;/home/osd/dev/unige/14x050/diffusion/checkpoints&quot;' data-selection-mode='&quot;file&quot;' data-filetypes='[]' data-multiple='false' data-restrict-navigation='true'></marimo-file-browser></marimo-ui-element>"
+            "text/html": "<marimo-ui-element object-id='RGSE-0' random-id='f6eff630-3811-c128-f8cf-d5c9e78d180c'><marimo-file-browser data-initial-value='[]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eSelect model checkpoint.&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-initial-path='&quot;/home/osd/dev/unige/14x050/diffusion/checkpoints&quot;' data-selection-mode='&quot;file&quot;' data-filetypes='[]' data-multiple='false' data-restrict-navigation='true'></marimo-file-browser></marimo-ui-element>"
           }
         }
       ],
@@ -195,7 +208,7 @@
       "console": []
     },
     {
-      "id": "Gfjf",
+      "id": "iLit",
       "code_hash": "e298549bad177c00a6c096ddc272913a",
       "outputs": [
         {
@@ -208,8 +221,104 @@
       "console": []
     },
     {
-      "id": "iLit",
+      "id": "ZHCJ",
       "code_hash": "b2e2fcda3c23327b3cc5db434db74982",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TGeB",
+      "code_hash": null,
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "cvjI",
+      "code_hash": "b17d87eb73757ed409bc6bec3c59c31b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "qcvz",
+      "code_hash": "8f899c79d8e7b20f7b62bdaea0c8d069",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "kpqS",
+      "code_hash": "c865e9900f9d228b958ae99f6ba89df4",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BDvF",
+      "code_hash": "a0ecd1354367f97723c82f33a96841a1",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "imKf",
+      "code_hash": "35ea4869f15351e206bc9954915c1c02",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "FhFq",
+      "code_hash": "db4ba369c8a4f8204b20b24e6b420d72",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: row;justify-content: space-between;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='FhFq-0' random-id='67340760-1f6b-5cf9-634f-9b73ac7077d4'><marimo-slider data-initial-value='0.3' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003elog10(sigma)&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-start='-2.0' data-stop='1.9' data-step='0.05' data-steps='[]' data-debounce='true' data-disabled='false' data-orientation='&quot;horizontal&quot;' data-show-value='true' data-include-input='false' data-full-width='false'></marimo-slider></marimo-ui-element><marimo-ui-element object-id='FhFq-1' random-id='2178e6b4-5002-d9b4-9e8e-4467cb7c8ea7'><marimo-slider data-initial-value='20' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eSampling steps&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-start='2' data-stop='100' data-step='1' data-steps='[]' data-debounce='true' data-disabled='false' data-orientation='&quot;horizontal&quot;' data-show-value='true' data-include-input='false' data-full-width='false'></marimo-slider></marimo-ui-element><marimo-ui-element object-id='FhFq-2' random-id='27f8c75f-7c5e-c5b7-a701-db010bc58a14'><marimo-dropdown data-initial-value='[&quot;heun&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eSolver&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;heun&quot;,&quot;euler&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element><marimo-ui-element object-id='FhFq-3' random-id='1a4e7d69-c2d9-765a-924c-feb0a49878fb'><marimo-number data-initial-value='0' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eNoise seed&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-start='0' data-stop='10000' data-debounce='false' data-full-width='false' data-disabled='false'></marimo-number></marimo-ui-element></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "oRsv",
+      "code_hash": "51cbfdb6828288d7794ac24879daec22",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BzYU",
+      "code_hash": "163d93af25adeeaaab69431514ace128",
       "outputs": [],
       "console": []
     }

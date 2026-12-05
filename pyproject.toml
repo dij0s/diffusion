@@ -5,6 +5,7 @@ description = "Diffusion model, implemented for 14X050@unige"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "anywidget>=0.11.0",
     "basedpyright>=1.40.2",
     "marimo>=0.25.2",
     "matplotlib>=3.11.2",
@@ -12,6 +13,7 @@ dependencies = [
     "torch>=2.15.0",
     "torchmetrics[image]>=1.9.0",
     "torchvision>=0.29.2",
+    "traitlets>=5.16.1",
     "wandb>=0.31.0",
 ]
 
