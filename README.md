@@ -112,17 +112,18 @@ trained. Absolute numbers, FID in particular, should be read with that in mind.
 
 ## Results
 
-<!-- TODO: final runs, to be discussed -->
-
-| Model | Sampler (NFE) | Guidance w | FID | W&B run |
-| --- | --- | --- | --- | --- |
-| TODO | TODO | TODO | TODO | TODO |
+All results live in the public W&B project, which is the single source of truth:
+<https://forge.coreweave.com/wandb/osd1-garden/diffusion?nw=nwuserosd1>
+ 
+Every run logs its configuration, training and validation loss, gradient norms, fixed-noise
+sample previews during training (Euler vs Heun at the same number of network evaluations),
+the model architecture, the final generated samples, and the FID scores. Nothing is duplicated
+in this README.
 
 FID on FashionMNIST uses an ImageNet-trained Inception network on upsampled grayscale images,
 so absolute values are not very meaningful. Only comparisons between runs evaluated with
 identical settings are.
-
-FID is reported against both reference sets, using the same number of real images for each (10'000). Generated samples are expected to score slightly better against the training set, so the validation number is the one to read as generalisation.
+It is reported against both reference sets, using the same number of real images for each (10'000). Generated samples are expected to score slightly better against the training set, so the validation number is the one to read as generalisation.
 
 ## Repository layout
 
