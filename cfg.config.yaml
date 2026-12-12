@@ -1,12 +1,12 @@
 model:
   name: cfg
-  nb_channels: 1
-  num_blocks: 1
-  cond_channels: 2
+  nb_channels: 20
+  num_blocks: 20
+  cond_channels: 20
 
 batch_size: 64
-nb_epochs: 1
+nb_epochs: 50
 eta: 1e-4
 
 p_uncond: 0.15
-guidance: 0.5
+guidance: 1.0
