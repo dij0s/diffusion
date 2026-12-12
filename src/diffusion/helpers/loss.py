@@ -59,13 +59,12 @@ class DenoisingLoss(l._Loss):  # pyright: ignore[reportPrivateUsage]
     Args:
         sigma_data (Tensor): The standard deviation of the data distribution.
     """
-    sigma_data: Tensor
+    sigma_data: Tensor  # pyright: ignore[reportUninitializedInstanceVariable]
 
     def __init__(self, sigma_data: Tensor):
         super().__init__(size_average=None, reduce=None, reduction="mean")
         # register sigma_data as
         # part of the module state
-        self.sigma_data = sigma_data
         self.register_buffer("sigma_data", sigma_data.detach().clone())
 
     @override
