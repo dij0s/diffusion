@@ -1,8 +1,10 @@
+from .cfg import Model as CFGNet
 from .noise_conditioned_unet import Model as NoiseConditionedUNet
 from .unet import Model as UNet
 
 MODELS = {
     "unet": UNet,
+    "cfg": CFGNet,
     "noise_conditioned_unet": NoiseConditionedUNet,
 }
 

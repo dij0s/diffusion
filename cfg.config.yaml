@@ -1,0 +1,9 @@
+model:
+  name: cfg
+  nb_channels: 1
+  num_blocks: 1
+  cond_channels: 2
+
+batch_size: 64
+nb_epochs: 1
+eta: 1e-4
