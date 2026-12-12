@@ -32,7 +32,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
     device: str = "cuda" if T.cuda.is_available() else "cpu"
 
     model_config: dict[str, str] = dict(config["model"])  # pyright: ignore[reportCallIssue, reportAssignmentType, reportArgumentType]
-    model = build_model(model_config.pop("name"), image_channels=info.image_channels, **model_config)
+    model = build_model(model_config.pop("name"), image_channels=info.image_channels, num_classes=info.num_classes, **model_config)
 
     # log optimizer
     optimizer: T.optim.Optimizer = T.optim.AdamW  # pyright: ignore[reportAssignmentType]
@@ -53,6 +53,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
     # create preview
     # sampling hook
     n_samples: int = 8
+    guidance: float = config.get("guidance", 0.0)  # pyright: ignore[reportAssignmentType]
     x_preview: T.Tensor = T.randn(
         n_samples, info.image_channels, info.image_size, info.image_size,
         generator=T.Generator().manual_seed(0),
@@ -64,6 +65,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         nb_epochs=config["nb_epochs"],  # pyright: ignore[reportArgumentType]
         every=max(config["nb_epochs"] // 10, 1),  # pyright: ignore[reportUnknownArgumentType, reportOperatorIssue]
         device=device,  # pyright: ignore[reportArgumentType]
+        guidance=guidance
     )
 
     print(f"% training on device '{device}'")
@@ -78,7 +80,8 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         optimizer_kwargs={"lr": float(config["eta"])},  # pyright: ignore[reportArgumentType]
         valid_loss_every=max(config["nb_epochs"] // 10, 1),  # pyright: ignore[reportOperatorIssue, reportUnknownArgumentType]
         on_epoch_end=on_epoch_end_hook,
-        device=device  # pyright: ignore[reportArgumentType]
+        device=device,  # pyright: ignore[reportArgumentType]
+        p_uncond=config.get("p_uncond", None)  # pyright: ignore[reportArgumentType]
     )
 
     # compute fid on both
@@ -95,6 +98,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         image_channels=info.image_channels,
         image_size=info.image_size,
         n_samples=fid_n_samples,
+        guidance=guidance,
         device=device,  # pyright: ignore[reportArgumentType]
     )
     fid_score_valid = compute_fid(
@@ -104,6 +108,7 @@ def main(run: wandb.Run, config: dict[str, dict[str, str] | str]):
         image_channels=info.image_channels,
         image_size=info.image_size,
         n_samples=fid_n_samples,
+        guidance=guidance,
         device=device,  # pyright: ignore[reportArgumentType]
     )
     run.log({"fid/train": fid_score_train})

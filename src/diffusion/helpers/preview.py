@@ -20,7 +20,8 @@ def preview_samples(
     sigma_data: Tensor,
     x_init: Tensor,
     device: Literal["gpu", "cpu"] = "cpu",
-    heun_steps: int = 10
+    heun_steps: int = 10,
+    guidance: float = 0.0,
 ) -> Image.Image:
     """Sample a fixed noise batch with both solvers, at equal NFE, as one grid.
 
@@ -30,6 +31,7 @@ def preview_samples(
         x_init (Tensor): The fixed initial noise, already scaled by sigma_max.
         device (Literal["gpu", "cpu"]): The device on which to perform Tensor operations. Defaults to cpu.
         heun_steps (int): The number of Heun steps. Euler gets 2 * heun_steps - 1 steps, for the same NFE. Defaults to 10.
+        guidance (float): The guidance parameter `w`, as propoosed in the original paper. Defaults to 0.0 (unconditional).
 
     Returns:
         Image.Image: A grid with one row per solver (Euler on top, Heun below), one column per noise.
@@ -47,6 +49,7 @@ def preview_samples(
             step_fn=step_fn,
             denoising_steps=steps,
             x_init=x_init,
+            guidance=guidance,
             device=device,
         )
         rows.append(samples.clamp(-1, 1).add(1).div(2).mul(255).byte().cpu())
@@ -68,6 +71,7 @@ def make_preview_hook(
     every: int,
     device: Literal["gpu", "cpu"] = "cpu",
     heun_steps: int = 10,
+    guidance: float = 0.0,
 ) -> Callable[[int, T.nn.Module], None]:
     """Build a hook logging fixed-noise samples of both solvers, at equal NFE.
 
@@ -79,6 +83,7 @@ def make_preview_hook(
         every (int): The epoch interval at which samples are generated.
         device (Literal["gpu", "cpu"]): The device on which to perform Tensor operations. Defaults to cpu.
         heun_steps (int): The number of Heun steps. Euler gets 2 * heun_steps - 1. Defaults to 10.
+        guidance (float): The guidance parameter `w`, as propoosed in the original paper. Defaults to 0.0 (unconditional).
 
     Returns:
         Callable[[int, nn.Module], None]: The hook to pass to the training loop.
@@ -90,7 +95,7 @@ def make_preview_hook(
             return
 
         print(f"% generating {x_init.shape[0]} samples")
-        image: Image.Image = preview_samples(model, sigma_data, x_init, device, heun_steps)
+        image: Image.Image = preview_samples(model, sigma_data, x_init, device, heun_steps, guidance)
         run.log(
             {"preview/euler_vs_heun": wandb.Image(image, caption=f"top: Euler, bottom: Heun, {nfe} NFE each")},
             step=epoch + 1,
