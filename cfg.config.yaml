@@ -3,6 +3,7 @@ model:
   nb_channels: 1
   num_blocks: 1
   cond_channels: 2
+  p_uncond: 0.15
 
 batch_size: 64
 nb_epochs: 1

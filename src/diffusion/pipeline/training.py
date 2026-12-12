@@ -48,6 +48,7 @@ def train_model(
     valid_loss_every: int = 100,
     on_epoch_end: Callable[[int, nn.Module], None] | None = None,
     device: Literal["gpu", "cpu"] = "cpu",
+    **kwargs: dict[str, Any]
 ) -> nn.Module:
     """Train a model.
 
@@ -82,8 +83,18 @@ def train_model(
         compute_valid_loss: bool = (e % valid_loss_every == 0) or (e == nb_epochs - 1)
 
         # sample a batch of images
-        for y, _ in iter(train_loader):
+        for y, labels in iter(train_loader):
             y = y.to(device)
+            labels = labels.to(device)
+
+            # drop labels according
+            # to provided probability
+            # if we train cfg model
+            if model.num_classes is not None:
+                p_uncond: Tensor | None = kwargs.get("p_uncond")  # pyright: ignore[reportAssignmentType]
+                if p_uncond is not None:
+                    drop: Tensor = T.rand(labels.shape[0], device=device) < p_uncond
+                    labels = T.where(drop, T.full_like(labels, model.null_label), labels)  # pyright: ignore[reportArgumentType]
 
             # sample noise levels
             # and unsqueeze dimensions
@@ -100,7 +111,8 @@ def train_model(
                 model=model,
                 x=x,
                 sigma=sigmas,
-                y=y
+                y=y,
+                labels=labels
             )
             batch_loss: float = loss.item()
             if np.isnan(batch_loss):
@@ -143,9 +155,10 @@ def train_model(
             # updated on valid data
             _ = model.eval()
             with T.no_grad():
-                for y_valid, _ in iter(valid_loader):
+                for y_valid, labels_valid in iter(valid_loader):
                     batch_size: int = y_valid.shape[0]
                     y_valid = y_valid.to(device)
+                    labels_valid = labels_valid.to(device)
 
                     sigmas_valid: Tensor = sample_sigma(n=batch_size, generator=g).to(device)
                     sigmas_valid = sigmas_valid[:, None, None, None]
@@ -160,7 +173,8 @@ def train_model(
                         model=model,
                         x=x_valid,
                         sigma=sigmas_valid,
-                        y=y_valid
+                        y=y_valid,
+                        labels=labels_valid
                     ).item() * batch_size
                     n_seen += batch_size
 

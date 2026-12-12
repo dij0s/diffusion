@@ -33,6 +33,38 @@ def build_sigma_schedule(
         T.linspace(0, 1, steps) * (min_inv_rho - max_inv_rho)
     ) ** rho
 
+def build_denoiser(
+    model: nn.Module,
+    sigma_data: Tensor,
+    labels: Tensor | None = None,
+    guidance: float = 0.0
+) -> Callable[[Tensor, Tensor | int], Tensor]:
+    """Build D(x, sigma), optionally, class-conditioned with CFG.
+
+    Args:
+        model (nn.Module): The model to sample.
+        sigma_data (Tensor): The standard deviation of the data distribution.
+        labels (Tensor | None): The class labels to condition the model on. Defaults to None (unconditional).
+        guidance (float): The guidance parameter `w`, as propoosed in the original paper. Defaults to 0.0 (unconditional).
+    """
+    F: Callable[[Tensor, Tensor, Tensor], Tensor] = lambda x, sigma, y: (  # pyright: ignore[reportAny]
+        c_skip(sigma_data, sigma) * x + c_out(sigma_data, sigma) * model(
+            c_in(sigma_data, sigma) * x, c_noise(sigma), y
+        )
+    )
+
+    # unconditional sampling
+    if labels is None or guidance == 0.0:
+        return lambda x, sigma: F(x, sigma, labels)  # pyright: ignore[reportAny, reportArgumentType]
+    null: Tensor = T.full_like(labels, model.null_label)  # pyright: ignore[reportArgumentType]
+
+    def D(x: Tensor, sigma: Tensor | int) -> Tensor:
+        # single batched pass
+        # for both branches
+        d_cond, d_uncond = F(T.cat([x, x]), sigma, T.cat([labels, null])).chunk(2)  # pyright: ignore[reportAny, reportArgumentType]
+        return (1 + guidance) * d_cond - guidance * d_uncond  # pyright: ignore[reportAny]
+    return D
+
 def euler_sample(
     x: Tensor,
     D: Callable[[Tensor, Tensor | int], Tensor],
@@ -103,6 +135,8 @@ def sample_model(
     image_size: int,
     step_fn: Callable[[Tensor, Callable[[Tensor, Tensor | int], Tensor], tuple[Tensor, Tensor]], Tensor] = euler_sample,
     denoising_steps: int = 50,
+    labels: Tensor | None = None,
+    guidance: float = 0.0,
     x_init: Tensor | None = None,
     device: Literal["gpu", "cpu"] = "cpu",
 ) -> Tensor:
@@ -116,6 +150,8 @@ def sample_model(
         image_size (int): The image size of the image to generate.
         step_fn (Callable[[Tensor, Callable[[Tensor, Tensor | int], Tensor], tuple[Tensor, Tensor]], Tensor]): The denoising step function. Defaults to Euler's method.
         denoising_steps (int): The number of denoising steps. Defaults to 50.
+        labels (Tensor | None): The class labels to condition the model on. Defaults to None (unconditional).
+        guidance (float): The guidance parameter `w`, as propoosed in the original paper. Defaults to 0.0 (unconditional).
         x_init (Tensor | None): The initial noised samples. If None (default), sampled from gaussian whose mean is maximal noise level.
         device (Literal["gpu", "cpu"]): The device on which to perform Tensor operations. Defaults to "cpu".
 
@@ -125,16 +161,16 @@ def sample_model(
     model = model.to(device)
     _ = model.eval()
 
-    # create sampling lambda
-    # function by composing
-    # noise level transforms
-    # and model output
-    D: Callable[[Tensor, Tensor], Tensor] = lambda x, sigma: (  # pyright: ignore[reportAny]
-        (c_skip(sigma_data, sigma) * x) +
-        (c_out(sigma_data, sigma) * model(c_in(sigma_data, sigma) * x, c_noise(sigma)))
-    )
-
     sigma_data = sigma_data.to(device)
+    if labels is not None:
+        labels = labels.to(device)
+
+    # create sampling function
+    # by composing noise level
+    # transforms and model output
+    # with optional class guidance
+    D: Callable[[Tensor, Tensor | int], Tensor] = build_denoiser(model, sigma_data, labels, guidance)
+
     # create sequence of
     # decreasing sigmas
     sigmas: Tensor = build_sigma_schedule(steps=denoising_steps, rho=7).to(device)
